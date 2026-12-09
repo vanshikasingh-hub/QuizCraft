@@ -263,6 +263,39 @@ try {
     assert.strictEqual(JSON.stringify(h.data).includes('Password'), false);
   });
 
+  await test('CORS allows production Render origin and OPTIONS preflight, rejects unknown origin cleanly', async () => {
+    // 1. OPTIONS preflight from https://quizcraft-p4dp.onrender.com
+    const pre = await fetch(`${BASE}/auth/login`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://quizcraft-p4dp.onrender.com',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'Content-Type, Authorization'
+      }
+    });
+    assert.strictEqual(pre.status, 204);
+    assert.strictEqual(pre.headers.get('access-control-allow-origin'), 'https://quizcraft-p4dp.onrender.com');
+    assert.strictEqual(pre.headers.get('access-control-allow-credentials'), 'true');
+
+    // 2. Actual GET request from https://quizcraft-p4dp.onrender.com
+    const allowed = await fetch(`${BASE}/topics`, {
+      headers: { Origin: 'https://quizcraft-p4dp.onrender.com' }
+    });
+    assert.strictEqual(allowed.status, 200);
+    assert.strictEqual(allowed.headers.get('access-control-allow-origin'), 'https://quizcraft-p4dp.onrender.com');
+
+    // 3. Disallowed external origin in production mode returns 403 JSON without stack trace
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    const blocked = await fetch(`${BASE}/topics`, {
+      headers: { Origin: 'https://unauthorized-site.example.com' }
+    });
+    process.env.NODE_ENV = prevEnv;
+    assert.strictEqual(blocked.status, 403);
+    const blockedBody = await blocked.json();
+    assert.strictEqual(blockedBody.error, 'Origin not allowed by CORS policy.');
+  });
+
   await test('NPTEL question bank, <5 quiz generation, and 3 independent analytics endpoints work', async () => {
     const nptel = await req('/questions?source=NPTEL&status=Verified');
     assert.strictEqual(nptel.status, 200);

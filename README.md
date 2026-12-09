@@ -53,13 +53,14 @@ Set `SMS_PROVIDER` to one of:
 2. **Fast2SMS (`SMS_PROVIDER=fast2sms`)**: Configure `SMS_API_KEY` and `FAST2SMS_ROUTE=otp` (or `dlt` with `SMS_SENDER_ID` and `SMS_TEMPLATE_ID`). *Note: Fast2SMS requires KYC/website verification and wallet balance for transactional/OTP routes.*
 3. **Twilio (`SMS_PROVIDER=twilio`)**: Configure `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`. *Note: Twilio trial accounts can only send SMS to verified caller IDs until upgraded.*
 
-#### Production Hosting Variables
+#### Production Hosting Variables (Render)
 - `NODE_ENV=production`
-- `FRONTEND_URL=https://your-frontend-domain.com`
-- `CORS_ORIGINS=https://your-frontend-domain.com`
-- `VITE_API_BASE_URL=/api` (or `https://your-backend-domain.com/api` if hosted separately)
+- `FRONTEND_URL=https://quizcraft-p4dp.onrender.com`
+- `CLIENT_URL=https://quizcraft-p4dp.onrender.com` (optional alias)
+- `CORS_ORIGINS=https://quizcraft-p4dp.onrender.com` (comma-separated for multiple origins)
+- `VITE_API_BASE_URL=/api` (for single full-stack Render service; or `https://your-backend-service.onrender.com/api` if frontend is deployed as a separate Render Static Site)
 - `JWT_SECRET` and `OTP_SECRET`: strong unique random secrets
-- `DATABASE_URL=./server/data/quizcraft.db`
+- `DATABASE_URL=./server/data/quizcraft.db` (or a Render Persistent Disk path like `/var/data/quizcraft.db`)
 
 ### 2. Commands
 ```bash

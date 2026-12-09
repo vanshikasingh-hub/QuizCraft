@@ -1,5 +1,25 @@
 const TOKEN_STORAGE_KEY = 'quizcraft:auth:token';
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+
+function resolveApiBaseUrl() {
+  const raw = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '').trim();
+  if (!raw) {
+    return '/api';
+  }
+  const clean = raw.replace(/\/+$/, '');
+  if (/^https?:\/\//i.test(clean)) {
+    try {
+      const parsed = new URL(clean);
+      if (parsed.pathname === '' || parsed.pathname === '/') {
+        return `${clean}/api`;
+      }
+    } catch {
+      // fall through to clean string
+    }
+  }
+  return clean;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export function getAuthToken() {
   try {
@@ -34,6 +54,7 @@ export async function apiRequest(endpoint, options = {}) {
 
   const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const response = await fetch(`${API_BASE_URL}${normalizedEndpoint}`, {
+    credentials: 'include',
     ...options,
     headers
   });

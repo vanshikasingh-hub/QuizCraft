@@ -13,16 +13,25 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.join(__dirname, 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+const rawDbPath = process.env.QUIZCRAFT_DB_PATH || process.env.DATABASE_URL || '';
+const DB_PATH = rawDbPath
+  ? path.resolve(rawDbPath.replace(/^file:/i, ''))
+  : path.join(DATA_DIR, 'quizcraft.db');
+
+const dbDir = path.dirname(DB_PATH);
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
 }
 
-const rawDbPath = process.env.QUIZCRAFT_DB_PATH || process.env.DATABASE_URL || '';
-const resolvedDbPath = rawDbPath
-  ? rawDbPath.replace(/^file:/i, '')
-  : path.join(DATA_DIR, 'quizcraft.db');
-const DB_PATH = resolvedDbPath;
-export const db = new DatabaseSync(DB_PATH);
+let dbInstance;
+try {
+  dbInstance = new DatabaseSync(DB_PATH);
+} catch (err) {
+  console.error('Failed to open SQLite database:', err.message);
+  throw err;
+}
+
+export const db = dbInstance;
 
 export function initDatabase() {
   db.exec(`
